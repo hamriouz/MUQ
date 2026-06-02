@@ -1,16 +1,24 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Theme.MUQ" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
-        <!-- Primary brand color. -->
-        <item name="colorPrimary">@color/purple_200</item>
-        <item name="colorPrimaryVariant">@color/purple_700</item>
-        <item name="colorOnPrimary">@color/black</item>
-        <!-- Secondary brand color. -->
-        <item name="colorSecondary">@color/teal_200</item>
-        <item name="colorSecondaryVariant">@color/teal_200</item>
-        <item name="colorOnSecondary">@color/black</item>
-        <!-- Status bar color. -->
-        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
-        <!-- Customize your theme here. -->
+
+    <style name="Theme.MUQ" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/muq_gold</item>
+        <item name="colorPrimaryVariant">@color/muq_background</item>
+        <item name="colorOnPrimary">@color/muq_white</item>
+        <item name="colorSecondary">@color/muq_gold</item>
+        <item name="colorOnSecondary">@color/muq_background</item>
+        <item name="android:statusBarColor">@color/muq_background</item>
+        <item name="android:navigationBarColor">@color/muq_background</item>
+        <item name="android:windowBackground">@color/muq_background</item>
     </style>
+
+    <style name="Theme.MUQ.Splash" parent="Theme.SplashScreen">
+        <item name="android:windowBackground">@drawable/bg_splash_gradient</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="windowSplashScreenBackground">@color/muq_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_blank</item>
+        <item name="windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+        <item name="windowSplashScreenAnimationDuration">0</item>
+        <item name="postSplashScreenTheme">@style/Theme.MUQ</item>
+    </style>
+
 </resources>

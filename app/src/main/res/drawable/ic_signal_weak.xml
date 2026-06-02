@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+
+    <path
+        android:fillColor="@color/muq_text_muted"
+        android:pathData="M3,16 L5,16 L5,12 L3,12 Z" />
+
+    <path
+        android:fillColor="@color/muq_text_muted"
+        android:pathData="M7,16 L9,16 L9,10 L7,10 Z" />
+
+    <path
+        android:fillColor="@color/muq_text_muted"
+        android:pathData="M11,16 L13,16 L13,8 L11,8 Z" />
+
+</vector>

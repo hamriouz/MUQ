@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/muq_background"
+    tools:context=".ui.devicesearch.DeviceSearchFragment">
+
+    <TextView
+        android:id="@+id/brand_logo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="24dp"
+        android:fontFamily="serif"
+        android:text="@string/device_search_brand"
+        android:textColor="@color/muq_gold"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageView
+        android:id="@+id/icon_bluetooth_header"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginEnd="8dp"
+        android:contentDescription="@string/device_bluetooth_icon"
+        android:src="@drawable/ic_bluetooth"
+        app:layout_constraintBottom_toBottomOf="@id/icon_signal_header"
+        app:layout_constraintEnd_toStartOf="@id/icon_signal_header"
+        app:layout_constraintTop_toTopOf="@id/icon_signal_header" />
+
+    <ImageView
+        android:id="@+id/icon_signal_header"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginEnd="24dp"
+        android:contentDescription="@string/device_signal_icon"
+        android:src="@drawable/ic_signal_strong"
+        app:layout_constraintBottom_toBottomOf="@id/brand_logo"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/brand_logo" />
+
+    <FrameLayout
+        android:id="@+id/scan_animation_container"
+        android:layout_width="220dp"
+        android:layout_height="220dp"
+        android:layout_marginTop="16dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/brand_logo">
+
+        <com.example.muq.ui.devicesearch.ScanRippleView
+            android:id="@+id/scan_ripple_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ImageView
+            android:id="@+id/scan_bluetooth_icon"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/device_bluetooth_icon"
+            android:src="@drawable/ic_bluetooth" />
+
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/scan_status_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="@string/device_search_scanning_message"
+        android:textColor="@color/muq_white"
+        android:textSize="16sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/scan_animation_container" />
+
+    <TextView
+        android:id="@+id/found_devices_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="28dp"
+        android:text="@string/device_search_found_devices"
+        android:textColor="@color/muq_white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/scan_status_text" />
+
+    <TextView
+        android:id="@+id/scanning_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="24dp"
+        android:text="@string/device_search_scanning_label"
+        android:textColor="@color/muq_gold"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toBottomOf="@id/found_devices_label"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/found_devices_label" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/devices_recycler"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="16dp"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/found_devices_label"
+        tools:itemCount="3"
+        tools:listitem="@layout/item_device" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

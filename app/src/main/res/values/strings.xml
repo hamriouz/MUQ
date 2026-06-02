@@ -1,6 +1,33 @@
 <resources>
-    <string name="app_name">MUQ</string>
-    <string name="title_home">Home</string>
-    <string name="title_dashboard">Dashboard</string>
-    <string name="title_notifications">Notifications</string>
+    <string name="app_name">muq</string>
+    <string name="splash_brand_name">muq</string>
+    <string name="splash_headline_line1">Precision Heating</string>
+    <string name="splash_headline_line2">for Every Brew</string>
+    <string name="splash_subtitle">Elevate your ritual with clinical accuracy\nand organic warmth.</string>
+
+    <string name="device_search_brand">muq.</string>
+    <string name="device_search_scanning_message">Searching for nearby coffee systems…</string>
+    <string name="device_search_found_devices">Found Devices</string>
+    <string name="device_search_scanning_label">Scanning…</string>
+    <string name="device_status_ready_to_pair">Ready to pair</string>
+    <string name="device_status_searching">Searching…</string>
+    <string name="device_signal_strong">Strong Signal</string>
+    <string name="device_signal_weak">Weak Signal</string>
+    <string name="device_connect">Connect</string>
+    <string name="device_connecting">Connecting…</string>
+    <string name="device_connected_success">Connected to %1$s</string>
+    <string name="device_bluetooth_icon">Bluetooth</string>
+    <string name="device_signal_icon">Signal strength</string>
+    <string name="device_coffee_icon">Coffee system</string>
+
+    <string name="brewing_connected">Connected</string>
+    <string name="brewing_target_temperature">Target Temperature</string>
+    <string name="brewing_measured_temperature">Measured Temperature</string>
+    <string name="brewing_start_heating">Start Heating</string>
+    <string name="brewing_stop_heating">Stop Heating</string>
+    <string name="brewing_adjust_temperature">Adjust Temperature</string>
+    <string name="brewing_temperature_format">%1$d°C</string>
+    <string name="brewing_measured_format">%1$.1f°C</string>
+    <string name="brewing_heating_started">Heating started</string>
+    <string name="brewing_thermometer_icon">Thermometer</string>
 </resources>

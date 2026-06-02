@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
+    <color name="muq_background">#0B140E</color>
+    <color name="muq_background_center">#121A14</color>
+    <color name="muq_gold">#C5A368</color>
+    <color name="muq_white">#FFFFFF</color>
+    <color name="muq_text_secondary">#BDBDBD</color>
+    <color name="muq_text_muted">#6B6B6B</color>
+    <color name="muq_card_active">#1A211C</color>
+    <color name="muq_card_inactive">#121812</color>
+    <color name="muq_icon_orange">#C4653A</color>
+    <color name="muq_icon_inactive">#2A2F2A</color>
+    <color name="muq_connect_text">#0B140E</color>
+    <color name="muq_connected_green">#4CAF50</color>
+    <color name="muq_connected_badge_bg">#1A2E1F</color>
+    <color name="muq_card_brewing">#141A15</color>
+    <color name="muq_stop_red">#D64545</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/bg_device_card_active"
+    android:padding="16dp"
+    tools:background="@drawable/bg_device_card_active">
+
+    <FrameLayout
+        android:id="@+id/device_icon_container"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_device_icon_active"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/device_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/device_coffee_icon"
+            android:src="@drawable/ic_coffee_machine" />
+
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/device_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/muq_white"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@id/connect_button"
+        app:layout_constraintStart_toEndOf="@id/device_icon_container"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="muq_pro_v1" />
+
+    <TextView
+        android:id="@+id/device_status"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginEnd="8dp"
+        android:textColor="@color/muq_text_secondary"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toStartOf="@id/connect_button"
+        app:layout_constraintStart_toEndOf="@id/device_icon_container"
+        app:layout_constraintTop_toBottomOf="@id/device_name"
+        tools:text="Ready to pair" />
+
+    <ImageView
+        android:id="@+id/device_signal_icon"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="6dp"
+        android:contentDescription="@string/device_signal_icon"
+        android:src="@drawable/ic_signal_strong"
+        app:layout_constraintStart_toEndOf="@id/device_icon_container"
+        app:layout_constraintTop_toBottomOf="@id/device_status" />
+
+    <TextView
+        android:id="@+id/device_signal_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="8dp"
+        android:textColor="@color/muq_gold"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="@id/device_signal_icon"
+        app:layout_constraintEnd_toStartOf="@id/connect_button"
+        app:layout_constraintStart_toEndOf="@id/device_signal_icon"
+        app:layout_constraintTop_toTopOf="@id/device_signal_icon"
+        tools:text="Strong Signal" />
+
+    <TextView
+        android:id="@+id/connect_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_connect_button"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
+        android:text="@string/device_connect"
+        android:textColor="@color/muq_connect_text"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

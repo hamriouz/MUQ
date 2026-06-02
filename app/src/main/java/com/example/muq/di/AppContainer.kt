@@ -1,27 +1,54 @@
 package com.example.muq.di
 
 import android.content.Context
-import com.example.muq.data.local.datasource.LocalDataSource
-import com.example.muq.data.remote.api.FakeMuqApiService
-import com.example.muq.data.remote.datasource.RemoteDataSource
-import com.example.muq.data.repository.ExampleRepositoryImpl
-import com.example.muq.domain.repository.ExampleRepository
-import com.example.muq.domain.usecase.GetHomeContentUseCase
+import com.example.muq.data.repository.MockBrewingRepositoryImpl
+import com.example.muq.data.repository.MockDeviceRepositoryImpl
+import com.example.muq.domain.repository.BrewingRepository
+import com.example.muq.domain.repository.DeviceRepository
+import com.example.muq.domain.usecase.ConnectToDeviceUseCase
+import com.example.muq.domain.usecase.ObserveBrewingStateUseCase
+import com.example.muq.domain.usecase.ScanForDevicesUseCase
+import com.example.muq.domain.usecase.SetTargetTemperatureUseCase
+import com.example.muq.domain.usecase.StartHeatingUseCase
+import com.example.muq.domain.usecase.StopHeatingUseCase
 
 /**
  * Manual dependency container.
- * Replace with Hilt/Koin when the app grows.
+ * Replace mock repositories with real Bluetooth implementations later.
  */
 class AppContainer(context: Context) {
 
-    private val localDataSource = LocalDataSource(context.applicationContext)
-    private val remoteDataSource = RemoteDataSource(FakeMuqApiService())
+    val applicationContext = context.applicationContext
 
-    val exampleRepository: ExampleRepository by lazy {
-        ExampleRepositoryImpl(remoteDataSource, localDataSource)
+    private val deviceRepository: DeviceRepository by lazy {
+        MockDeviceRepositoryImpl()
     }
 
-    val getHomeContentUseCase: GetHomeContentUseCase by lazy {
-        GetHomeContentUseCase(exampleRepository)
+    private val brewingRepository: BrewingRepository by lazy {
+        MockBrewingRepositoryImpl()
+    }
+
+    val scanForDevicesUseCase: ScanForDevicesUseCase by lazy {
+        ScanForDevicesUseCase(deviceRepository)
+    }
+
+    val connectToDeviceUseCase: ConnectToDeviceUseCase by lazy {
+        ConnectToDeviceUseCase(deviceRepository)
+    }
+
+    val observeBrewingStateUseCase: ObserveBrewingStateUseCase by lazy {
+        ObserveBrewingStateUseCase(brewingRepository)
+    }
+
+    val setTargetTemperatureUseCase: SetTargetTemperatureUseCase by lazy {
+        SetTargetTemperatureUseCase(brewingRepository)
+    }
+
+    val startHeatingUseCase: StartHeatingUseCase by lazy {
+        StartHeatingUseCase(brewingRepository)
+    }
+
+    val stopHeatingUseCase: StopHeatingUseCase by lazy {
+        StopHeatingUseCase(brewingRepository)
     }
 }
