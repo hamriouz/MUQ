@@ -7,18 +7,32 @@
     android:background="@color/muq_background"
     tools:context=".ui.brewing.BrewingFragment">
 
+    <ImageButton
+        android:id="@+id/back_button"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="12dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/nav_back"
+        android:padding="8dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_back"
+        app:layout_constraintBottom_toBottomOf="@id/brand_logo"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/brand_logo" />
+
     <TextView
         android:id="@+id/brand_logo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
+        android:layout_marginStart="4dp"
         android:layout_marginTop="24dp"
         android:fontFamily="serif"
         android:text="@string/device_search_brand"
         android:textColor="@color/muq_gold"
         android:textSize="28sp"
         android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@id/back_button"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView
@@ -73,56 +87,76 @@
 
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/target_label"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/temperature_container"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
-        android:letterSpacing="0.08"
-        android:text="@string/brewing_target_temperature"
-        android:textAllCaps="true"
-        android:textColor="@color/muq_text_secondary"
-        android:textSize="12sp"
+        android:animateLayoutChanges="true"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/connected_badge" />
+        app:layout_constraintTop_toBottomOf="@id/connected_badge">
 
-    <TextView
-        android:id="@+id/target_temperature"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:fontFamily="sans-serif-light"
-        android:textColor="@color/muq_gold"
-        android:textSize="72sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/target_label"
-        tools:text="92°C" />
+        <LinearLayout
+            android:id="@+id/target_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/measured_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/brewing_measured_temperature"
-        android:textColor="@color/muq_text_secondary"
-        android:textSize="14sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/target_temperature" />
+            <TextView
+                android:id="@+id/target_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.08"
+                android:text="@string/brewing_target_temperature"
+                android:textAllCaps="true"
+                android:textColor="@color/muq_text_secondary"
+                android:textSize="12sp" />
 
-    <TextView
-        android:id="@+id/measured_temperature"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:textColor="@color/muq_gold"
-        android:textSize="22sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/measured_label"
-        tools:text="76.6°C" />
+            <TextView
+                android:id="@+id/target_temperature"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif-light"
+                android:textColor="@color/muq_gold"
+                android:textSize="72sp"
+                tools:text="92°C" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/measured_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/measured_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/brewing_measured_temperature"
+                android:textColor="@color/muq_text_secondary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/measured_temperature"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-light"
+                android:textColor="@color/muq_gold"
+                android:textSize="22sp"
+                tools:text="76.6°C" />
+
+        </LinearLayout>
+
+    </LinearLayout>
 
     <TextView
         android:id="@+id/heating_button"
@@ -139,7 +173,7 @@
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/measured_temperature" />
+        app:layout_constraintTop_toBottomOf="@id/temperature_container" />
 
     <LinearLayout
         android:id="@+id/adjust_card"
@@ -159,27 +193,78 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/heating_button">
 
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:contentDescription="@string/brewing_thermometer_icon"
-            android:src="@drawable/ic_thermometer" />
-
-        <com.example.muq.ui.brewing.VerticalTemperatureSlider
-            android:id="@+id/temperature_slider"
+        <LinearLayout
+            android:id="@+id/slider_section"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="12dp"
-            android:layout_weight="1" />
+            android:layout_height="match_parent"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/brewing_adjust_temperature"
-            android:textColor="@color/muq_white"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@string/brewing_thermometer_icon"
+                android:src="@drawable/ic_thermometer" />
+
+            <com.example.muq.ui.brewing.VerticalTemperatureSlider
+                android:id="@+id/temperature_slider"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="12dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/brewing_adjust_temperature"
+                android:textColor="@color/muq_white"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/progress_section"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <com.example.muq.ui.brewing.HeatingProgressView
+                android:id="@+id/heating_progress"
+                android:layout_width="180dp"
+                android:layout_height="180dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/brewing_heating_element"
+                    android:textColor="@color/muq_white"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/heating_element_status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/brewing_heating_element_active"
+                    android:textColor="@color/muq_gold"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+            </LinearLayout>
+
+        </LinearLayout>
 
     </LinearLayout>
 

@@ -6,7 +6,9 @@ import com.example.muq.data.repository.MockDeviceRepositoryImpl
 import com.example.muq.domain.repository.BrewingRepository
 import com.example.muq.domain.repository.DeviceRepository
 import com.example.muq.domain.usecase.ConnectToDeviceUseCase
+import com.example.muq.domain.usecase.DisconnectFromDeviceUseCase
 import com.example.muq.domain.usecase.ObserveBrewingStateUseCase
+import com.example.muq.domain.usecase.ObserveConnectedDeviceUseCase
 import com.example.muq.domain.usecase.ScanForDevicesUseCase
 import com.example.muq.domain.usecase.SetTargetTemperatureUseCase
 import com.example.muq.domain.usecase.StartHeatingUseCase
@@ -34,6 +36,14 @@ class AppContainer(context: Context) {
 
     val connectToDeviceUseCase: ConnectToDeviceUseCase by lazy {
         ConnectToDeviceUseCase(deviceRepository)
+    }
+
+    val disconnectFromDeviceUseCase: DisconnectFromDeviceUseCase by lazy {
+        DisconnectFromDeviceUseCase(deviceRepository)
+    }
+
+    val observeConnectedDeviceUseCase: ObserveConnectedDeviceUseCase by lazy {
+        ObserveConnectedDeviceUseCase(deviceRepository)
     }
 
     val observeBrewingStateUseCase: ObserveBrewingStateUseCase by lazy {

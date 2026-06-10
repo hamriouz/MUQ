@@ -15,6 +15,8 @@
     <string name="device_signal_weak">Weak Signal</string>
     <string name="device_connect">Connect</string>
     <string name="device_connecting">Connecting…</string>
+    <string name="device_disconnect">Disconnect</string>
+    <string name="device_status_connected">Connected</string>
     <string name="device_connected_success">Connected to %1$s</string>
     <string name="device_bluetooth_icon">Bluetooth</string>
     <string name="device_signal_icon">Signal strength</string>
@@ -30,4 +32,9 @@
     <string name="brewing_measured_format">%1$.1f°C</string>
     <string name="brewing_heating_started">Heating started</string>
     <string name="brewing_thermometer_icon">Thermometer</string>
+    <string name="brewing_heating_progress">Heating Progress</string>
+    <string name="brewing_heating_element">Heating Element</string>
+    <string name="brewing_heating_element_active">Active</string>
+    <string name="nav_back">Go back</string>
+    <string name="brewing_target_below_measured">Target temperature must be at least the current measured temperature</string>
 </resources>

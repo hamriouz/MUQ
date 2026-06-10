@@ -8,12 +8,16 @@ import com.example.muq.core.common.Event
 import com.example.muq.core.common.Resource
 import com.example.muq.domain.model.MuqDevice
 import com.example.muq.domain.usecase.ConnectToDeviceUseCase
+import com.example.muq.domain.usecase.DisconnectFromDeviceUseCase
+import com.example.muq.domain.usecase.ObserveConnectedDeviceUseCase
 import com.example.muq.domain.usecase.ScanForDevicesUseCase
 import kotlinx.coroutines.launch
 
 class DeviceSearchViewModel(
     private val scanForDevicesUseCase: ScanForDevicesUseCase,
-    private val connectToDeviceUseCase: ConnectToDeviceUseCase
+    private val connectToDeviceUseCase: ConnectToDeviceUseCase,
+    private val disconnectFromDeviceUseCase: DisconnectFromDeviceUseCase,
+    private val observeConnectedDeviceUseCase: ObserveConnectedDeviceUseCase
 ) : BaseViewModel() {
 
     private val _devices = MutableLiveData<Resource<List<MuqDevice>>>()
@@ -28,8 +32,16 @@ class DeviceSearchViewModel(
     private val _connectingDeviceId = MutableLiveData<String?>()
     val connectingDeviceId: LiveData<String?> = _connectingDeviceId
 
+    private val _connectedDeviceId = MutableLiveData<String?>()
+    val connectedDeviceId: LiveData<String?> = _connectedDeviceId
+
     init {
         startScan()
+        viewModelScope.launch {
+            observeConnectedDeviceUseCase().collect { deviceId ->
+                _connectedDeviceId.value = deviceId
+            }
+        }
     }
 
     fun startScan() {
@@ -48,9 +60,18 @@ class DeviceSearchViewModel(
         }
     }
 
-    fun onConnectClicked(device: MuqDevice) {
+    fun onDeviceActionClicked(device: MuqDevice) {
         if (!device.isConnectable || _connectingDeviceId.value != null) return
 
+        val isCurrentlyConnected = _connectedDeviceId.value == device.id
+        if (isCurrentlyConnected) {
+            disconnectDevice()
+        } else {
+            connectDevice(device)
+        }
+    }
+
+    private fun connectDevice(device: MuqDevice) {
         viewModelScope.launch {
             setLoading(true)
             _connectingDeviceId.value = device.id
@@ -62,6 +83,17 @@ class DeviceSearchViewModel(
                     postError(error.message ?: "Connection failed")
                 }
             _connectingDeviceId.value = null
+            setLoading(false)
+        }
+    }
+
+    private fun disconnectDevice() {
+        viewModelScope.launch {
+            setLoading(true)
+            disconnectFromDeviceUseCase()
+                .onFailure { error ->
+                    postError(error.message ?: "Disconnect failed")
+                }
             setLoading(false)
         }
     }

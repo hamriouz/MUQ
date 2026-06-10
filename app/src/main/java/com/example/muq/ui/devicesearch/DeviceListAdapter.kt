@@ -14,33 +14,40 @@ import com.example.muq.domain.model.MuqDevice
 import com.example.muq.domain.model.SignalStrength
 
 class DeviceListAdapter(
-    private val onConnectClick: (MuqDevice) -> Unit
+    private val onDeviceActionClick: (MuqDevice) -> Unit
 ) : ListAdapter<MuqDevice, DeviceListAdapter.DeviceViewHolder>(DeviceDiffCallback()) {
 
     private var connectingDeviceId: String? = null
+    private var connectedDeviceId: String? = null
 
     fun setConnectingDeviceId(deviceId: String?) {
         connectingDeviceId = deviceId
         notifyDataSetChanged()
     }
 
+    fun setConnectedDeviceId(deviceId: String?) {
+        connectedDeviceId = deviceId
+        notifyDataSetChanged()
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DeviceViewHolder {
         val binding = ItemDeviceBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return DeviceViewHolder(binding, onConnectClick)
+        return DeviceViewHolder(binding, onDeviceActionClick)
     }
 
     override fun onBindViewHolder(holder: DeviceViewHolder, position: Int) {
-        holder.bind(getItem(position), connectingDeviceId)
+        holder.bind(getItem(position), connectingDeviceId, connectedDeviceId)
     }
 
     class DeviceViewHolder(
         private val binding: ItemDeviceBinding,
-        private val onConnectClick: (MuqDevice) -> Unit
+        private val onDeviceActionClick: (MuqDevice) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(device: MuqDevice, connectingDeviceId: String?) {
+        fun bind(device: MuqDevice, connectingDeviceId: String?, connectedDeviceId: String?) {
             val context = binding.root.context
             val isActive = device.isConnectable
+            val isConnected = connectedDeviceId == device.id
 
             binding.root.setBackgroundResource(
                 if (isActive) R.drawable.bg_device_card_active else R.drawable.bg_device_card_inactive
@@ -57,9 +64,11 @@ class DeviceListAdapter(
                 )
             )
 
-            binding.deviceStatus.text = when (device.pairStatus) {
-                DevicePairStatus.READY_TO_PAIR -> context.getString(R.string.device_status_ready_to_pair)
-                DevicePairStatus.SEARCHING -> context.getString(R.string.device_status_searching)
+            binding.deviceStatus.text = when {
+                isConnected -> context.getString(R.string.device_status_connected)
+                device.pairStatus == DevicePairStatus.READY_TO_PAIR ->
+                    context.getString(R.string.device_status_ready_to_pair)
+                else -> context.getString(R.string.device_status_searching)
             }
             binding.deviceStatus.setTextColor(
                 ContextCompat.getColor(
@@ -85,11 +94,31 @@ class DeviceListAdapter(
             if (device.isConnectable) {
                 binding.connectButton.visibility = View.VISIBLE
                 val isConnecting = connectingDeviceId == device.id
-                binding.connectButton.text = context.getString(
-                    if (isConnecting) R.string.device_connecting else R.string.device_connect
-                )
+                when {
+                    isConnecting -> {
+                        binding.connectButton.text = context.getString(R.string.device_connecting)
+                        binding.connectButton.setBackgroundResource(R.drawable.bg_connect_button)
+                        binding.connectButton.setTextColor(
+                            ContextCompat.getColor(context, R.color.muq_connect_text)
+                        )
+                    }
+                    isConnected -> {
+                        binding.connectButton.text = context.getString(R.string.device_disconnect)
+                        binding.connectButton.background = null
+                        binding.connectButton.setTextColor(
+                            ContextCompat.getColor(context, R.color.muq_stop_red)
+                        )
+                    }
+                    else -> {
+                        binding.connectButton.text = context.getString(R.string.device_connect)
+                        binding.connectButton.setBackgroundResource(R.drawable.bg_connect_button)
+                        binding.connectButton.setTextColor(
+                            ContextCompat.getColor(context, R.color.muq_connect_text)
+                        )
+                    }
+                }
                 binding.connectButton.isEnabled = !isConnecting
-                binding.connectButton.setOnClickListener { onConnectClick(device) }
+                binding.connectButton.setOnClickListener { onDeviceActionClick(device) }
             } else {
                 binding.connectButton.visibility = View.GONE
                 binding.connectButton.setOnClickListener(null)

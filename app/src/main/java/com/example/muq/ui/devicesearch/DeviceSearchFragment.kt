@@ -16,14 +16,19 @@ class DeviceSearchFragment : BaseFragment<FragmentDeviceSearchBinding>() {
 
     private val deviceSearchViewModel: DeviceSearchViewModel by viewModels {
         val container = MuqApplication.container(requireActivity().application)
-        DeviceSearchViewModelFactory(container.scanForDevicesUseCase, container.connectToDeviceUseCase)
+        DeviceSearchViewModelFactory(
+            container.scanForDevicesUseCase,
+            container.connectToDeviceUseCase,
+            container.disconnectFromDeviceUseCase,
+            container.observeConnectedDeviceUseCase
+        )
     }
 
     override val viewModel: BaseViewModel
         get() = deviceSearchViewModel
 
     private val deviceAdapter = DeviceListAdapter { device ->
-        deviceSearchViewModel.onConnectClicked(device)
+        deviceSearchViewModel.onDeviceActionClicked(device)
     }
 
     override fun inflateBinding(
@@ -51,10 +56,15 @@ class DeviceSearchFragment : BaseFragment<FragmentDeviceSearchBinding>() {
             deviceAdapter.setConnectingDeviceId(deviceId)
         }
 
+        deviceSearchViewModel.connectedDeviceId.observe(viewLifecycleOwner) { deviceId ->
+            deviceAdapter.setConnectedDeviceId(deviceId)
+        }
+
         deviceSearchViewModel.deviceConnected.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let { device ->
                 requireActivity().supportFragmentManager.beginTransaction()
                     .replace(R.id.nav_host_fragment, BrewingFragment.newInstance(device))
+                    .addToBackStack(null)
                     .commit()
             }
         }

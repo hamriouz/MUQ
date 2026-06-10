@@ -56,7 +56,10 @@ class VerticalTemperatureSlider @JvmOverloads constructor(
         textAlign = Paint.Align.RIGHT
     }
 
-    private val scaleValues = listOf(100, 80, 60, 40, 20)
+    private val scaleSteps = listOf(100, 80, 60)
+
+    private val visibleScaleValues: List<Int>
+        get() = scaleSteps.filter { it.toFloat() >= minTemperature && it.toFloat() <= maxTemperature }
 
     fun setTemperature(celsius: Float) {
         setTemperatureInternal(celsius, notify = true)
@@ -93,7 +96,7 @@ class VerticalTemperatureSlider @JvmOverloads constructor(
         // Gold fill from bottom up to the current temperature
         canvas.drawLine(trackX, thumbY, trackX, trackBottom, activeTrackPaint)
 
-        scaleValues.forEach { value ->
+        visibleScaleValues.forEach { value ->
             val fraction = (maxTemperature - value) / (maxTemperature - minTemperature)
             val y = trackTop + trackHeight * fraction
             canvas.drawText(value.toString(), trackX - dp(16f), y + labelPaint.textSize / 3f, labelPaint)
@@ -130,7 +133,7 @@ class VerticalTemperatureSlider @JvmOverloads constructor(
     private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
 
     companion object {
-        const val MIN_TEMPERATURE = 20f
+        const val MIN_TEMPERATURE = 60f
         const val MAX_TEMPERATURE = 100f
         const val DEFAULT_TEMPERATURE = 92f
     }
