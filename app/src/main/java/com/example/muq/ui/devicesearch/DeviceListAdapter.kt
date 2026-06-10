@@ -14,6 +14,7 @@ import com.example.muq.domain.model.MuqDevice
 import com.example.muq.domain.model.SignalStrength
 
 class DeviceListAdapter(
+    private val onDeviceRowClick: (MuqDevice) -> Unit,
     private val onDeviceActionClick: (MuqDevice) -> Unit
 ) : ListAdapter<MuqDevice, DeviceListAdapter.DeviceViewHolder>(DeviceDiffCallback()) {
 
@@ -32,7 +33,7 @@ class DeviceListAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DeviceViewHolder {
         val binding = ItemDeviceBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return DeviceViewHolder(binding, onDeviceActionClick)
+        return DeviceViewHolder(binding, onDeviceRowClick, onDeviceActionClick)
     }
 
     override fun onBindViewHolder(holder: DeviceViewHolder, position: Int) {
@@ -41,6 +42,7 @@ class DeviceListAdapter(
 
     class DeviceViewHolder(
         private val binding: ItemDeviceBinding,
+        private val onDeviceRowClick: (MuqDevice) -> Unit,
         private val onDeviceActionClick: (MuqDevice) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
@@ -119,9 +121,19 @@ class DeviceListAdapter(
                 }
                 binding.connectButton.isEnabled = !isConnecting
                 binding.connectButton.setOnClickListener { onDeviceActionClick(device) }
+
+                if (isConnected) {
+                    binding.root.setOnClickListener { onDeviceRowClick(device) }
+                    binding.root.isClickable = true
+                } else {
+                    binding.root.setOnClickListener(null)
+                    binding.root.isClickable = false
+                }
             } else {
                 binding.connectButton.visibility = View.GONE
                 binding.connectButton.setOnClickListener(null)
+                binding.root.setOnClickListener(null)
+                binding.root.isClickable = false
             }
         }
     }

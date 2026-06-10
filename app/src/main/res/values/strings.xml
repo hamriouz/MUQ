@@ -21,6 +21,9 @@
     <string name="device_bluetooth_icon">Bluetooth</string>
     <string name="device_signal_icon">Signal strength</string>
     <string name="device_coffee_icon">Coffee system</string>
+    <string name="ble_permissions_denied">Bluetooth permissions are required to find NanoTemp devices</string>
+    <string name="ble_bluetooth_disabled">Turn on Bluetooth to scan for NanoTemp devices</string>
+    <string name="ble_not_available">Bluetooth LE is not available on this device</string>
 
     <string name="brewing_connected">Connected</string>
     <string name="brewing_target_temperature">Target Temperature</string>

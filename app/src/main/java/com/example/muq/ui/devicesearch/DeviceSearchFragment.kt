@@ -1,7 +1,10 @@
 package com.example.muq.ui.devicesearch
 
+import android.bluetooth.BluetoothAdapter
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import com.example.muq.MuqApplication
@@ -9,6 +12,7 @@ import com.example.muq.R
 import com.example.muq.core.base.BaseFragment
 import com.example.muq.core.base.BaseViewModel
 import com.example.muq.core.common.Resource
+import com.example.muq.core.util.BlePermissions
 import com.example.muq.databinding.FragmentDeviceSearchBinding
 import com.example.muq.ui.brewing.BrewingFragment
 
@@ -27,8 +31,33 @@ class DeviceSearchFragment : BaseFragment<FragmentDeviceSearchBinding>() {
     override val viewModel: BaseViewModel
         get() = deviceSearchViewModel
 
-    private val deviceAdapter = DeviceListAdapter { device ->
-        deviceSearchViewModel.onDeviceActionClicked(device)
+    private val deviceAdapter = DeviceListAdapter(
+        onDeviceRowClick = { device ->
+            deviceSearchViewModel.onConnectedDeviceRowClicked(device)
+        },
+        onDeviceActionClick = { device ->
+            deviceSearchViewModel.onDeviceActionClicked(device)
+        }
+    )
+
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        if (results.all { it.value }) {
+            beginDeviceDiscovery()
+        } else {
+            showError(getString(R.string.ble_permissions_denied))
+        }
+    }
+
+    private val enableBluetoothLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        if (MuqApplication.container(requireActivity().application).bleClient.isBluetoothEnabled()) {
+            deviceSearchViewModel.startScan()
+        } else {
+            showError(getString(R.string.ble_bluetooth_disabled))
+        }
     }
 
     override fun inflateBinding(
@@ -68,5 +97,30 @@ class DeviceSearchFragment : BaseFragment<FragmentDeviceSearchBinding>() {
                     .commit()
             }
         }
+
+        requestBleAccessAndScan()
+    }
+
+    private fun requestBleAccessAndScan() {
+        val container = MuqApplication.container(requireActivity().application)
+        if (!container.bleClient.isBluetoothAvailable()) {
+            showError(getString(R.string.ble_not_available))
+            return
+        }
+
+        if (BlePermissions.hasAll(requireContext())) {
+            beginDeviceDiscovery()
+        } else {
+            permissionLauncher.launch(BlePermissions.required())
+        }
+    }
+
+    private fun beginDeviceDiscovery() {
+        val container = MuqApplication.container(requireActivity().application)
+        if (!container.bleClient.isBluetoothEnabled()) {
+            enableBluetoothLauncher.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+            return
+        }
+        deviceSearchViewModel.startScan()
     }
 }

@@ -23,7 +23,7 @@ class DeviceSearchViewModel(
     private val _devices = MutableLiveData<Resource<List<MuqDevice>>>()
     val devices: LiveData<Resource<List<MuqDevice>>> = _devices
 
-    private val _isScanning = MutableLiveData(true)
+    private val _isScanning = MutableLiveData(false)
     val isScanning: LiveData<Boolean> = _isScanning
 
     private val _deviceConnected = MutableLiveData<Event<MuqDevice>>()
@@ -36,7 +36,6 @@ class DeviceSearchViewModel(
     val connectedDeviceId: LiveData<String?> = _connectedDeviceId
 
     init {
-        startScan()
         viewModelScope.launch {
             observeConnectedDeviceUseCase().collect { deviceId ->
                 _connectedDeviceId.value = deviceId
@@ -68,6 +67,12 @@ class DeviceSearchViewModel(
             disconnectDevice()
         } else {
             connectDevice(device)
+        }
+    }
+
+    fun onConnectedDeviceRowClicked(device: MuqDevice) {
+        if (_connectedDeviceId.value == device.id) {
+            _deviceConnected.value = Event(device)
         }
     }
 

@@ -1,8 +1,9 @@
 package com.example.muq.di
 
 import android.content.Context
-import com.example.muq.data.repository.MockBrewingRepositoryImpl
-import com.example.muq.data.repository.MockDeviceRepositoryImpl
+import com.example.muq.data.ble.MuqBleClient
+import com.example.muq.data.repository.BleBrewingRepositoryImpl
+import com.example.muq.data.repository.BleDeviceRepositoryImpl
 import com.example.muq.domain.repository.BrewingRepository
 import com.example.muq.domain.repository.DeviceRepository
 import com.example.muq.domain.usecase.ConnectToDeviceUseCase
@@ -16,18 +17,21 @@ import com.example.muq.domain.usecase.StopHeatingUseCase
 
 /**
  * Manual dependency container.
- * Replace mock repositories with real Bluetooth implementations later.
  */
 class AppContainer(context: Context) {
 
     val applicationContext = context.applicationContext
 
+    val bleClient: MuqBleClient by lazy {
+        MuqBleClient(applicationContext)
+    }
+
     private val deviceRepository: DeviceRepository by lazy {
-        MockDeviceRepositoryImpl()
+        BleDeviceRepositoryImpl(bleClient)
     }
 
     private val brewingRepository: BrewingRepository by lazy {
-        MockBrewingRepositoryImpl()
+        BleBrewingRepositoryImpl(bleClient)
     }
 
     val scanForDevicesUseCase: ScanForDevicesUseCase by lazy {
