@@ -45,7 +45,9 @@ class MuqBleClient(context: Context) {
 
     private var bluetoothGatt: BluetoothGatt? = null
     private var liveDataCharacteristic: BluetoothGattCharacteristic? = null
+    private var controlCharacteristic: BluetoothGattCharacteristic? = null
     private var connectDeferred: CompletableDeferred<Result<Unit>>? = null
+    private var writeDeferred: CompletableDeferred<Result<Unit>>? = null
 
     private val _connectedDeviceAddress = MutableStateFlow<String?>(null)
     val connectedDeviceAddress: StateFlow<String?> = _connectedDeviceAddress.asStateFlow()
@@ -169,10 +171,54 @@ class MuqBleClient(context: Context) {
         }
     }
 
+    suspend fun setRelayActive(active: Boolean): Result<Unit> = connectionMutex.withLock {
+        withContext(Dispatchers.Main) {
+            if (_connectedDeviceAddress.value == null) {
+                return@withContext Result.failure(IllegalStateException("Not connected to a device"))
+            }
+
+            val gatt = bluetoothGatt
+                ?: return@withContext Result.failure(IllegalStateException("BLE connection is not active"))
+
+            val characteristic = controlCharacteristic
+                ?: return@withContext Result.failure(
+                    IllegalStateException("Relay control is not available on this device")
+                )
+
+            try {
+                withTimeout(BleConstants.WRITE_TIMEOUT_MS) {
+                    val deferred = CompletableDeferred<Result<Unit>>()
+                    writeDeferred = deferred
+
+                    val command = if (active) BleConstants.RELAY_ON else BleConstants.RELAY_OFF
+                    characteristic.value = byteArrayOf(command)
+                    characteristic.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+
+                    if (!gatt.writeCharacteristic(characteristic)) {
+                        writeDeferred = null
+                        return@withTimeout Result.failure(
+                            IllegalStateException("Failed to send relay command")
+                        )
+                    }
+
+                    deferred.await()
+                }
+            } catch (error: Exception) {
+                writeDeferred = null
+                Result.failure(
+                    error as? Exception ?: Exception(error.message ?: "Relay command timed out")
+                )
+            }
+        }
+    }
+
     private fun closeGatt() {
         connectDeferred?.complete(Result.failure(IllegalStateException("Connection closed")))
         connectDeferred = null
+        writeDeferred?.complete(Result.failure(IllegalStateException("Connection closed")))
+        writeDeferred = null
         liveDataCharacteristic = null
+        controlCharacteristic = null
         bluetoothGatt?.let { gatt ->
             gatt.disconnect()
             gatt.close()
@@ -203,6 +249,7 @@ class MuqBleClient(context: Context) {
                         connectDeferred = null
                     }
                     liveDataCharacteristic = null
+                    controlCharacteristic = null
                     gatt.close()
                     if (bluetoothGatt == gatt) {
                         bluetoothGatt = null
@@ -218,16 +265,23 @@ class MuqBleClient(context: Context) {
             }
 
             val service = gatt.getService(BleConstants.LIVE_SERVICE_UUID)
-            val characteristic = service?.getCharacteristic(BleConstants.LIVE_DATA_CHARACTERISTIC_UUID)
-            if (characteristic == null) {
+            val liveCharacteristic = service?.getCharacteristic(BleConstants.LIVE_DATA_CHARACTERISTIC_UUID)
+            val relayControlCharacteristic = service?.getCharacteristic(BleConstants.CONTROL_CHARACTERISTIC_UUID)
+
+            if (liveCharacteristic == null) {
                 failConnection(gatt, "Live data characteristic not found on ${BleConstants.DEVICE_NAME}")
                 return
             }
+            if (relayControlCharacteristic == null) {
+                failConnection(gatt, "Relay control characteristic not found on ${BleConstants.DEVICE_NAME}")
+                return
+            }
 
-            liveDataCharacteristic = characteristic
-            gatt.setCharacteristicNotification(characteristic, true)
+            liveDataCharacteristic = liveCharacteristic
+            controlCharacteristic = relayControlCharacteristic
+            gatt.setCharacteristicNotification(liveCharacteristic, true)
 
-            val descriptor = characteristic.getDescriptor(BleConstants.CLIENT_CHARACTERISTIC_CONFIG_UUID)
+            val descriptor = liveCharacteristic.getDescriptor(BleConstants.CLIENT_CHARACTERISTIC_CONFIG_UUID)
             if (descriptor == null) {
                 failConnection(gatt, "Notification descriptor not found")
                 return
@@ -254,6 +308,22 @@ class MuqBleClient(context: Context) {
             liveDataCharacteristic?.let { characteristic ->
                 gatt.readCharacteristic(characteristic)
             }
+        }
+
+        override fun onCharacteristicWrite(
+            gatt: BluetoothGatt,
+            characteristic: BluetoothGattCharacteristic,
+            status: Int
+        ) {
+            if (characteristic.uuid != BleConstants.CONTROL_CHARACTERISTIC_UUID) return
+
+            val result = if (status == BluetoothGatt.GATT_SUCCESS) {
+                Result.success(Unit)
+            } else {
+                Result.failure(IllegalStateException("Relay command failed with status $status"))
+            }
+            writeDeferred?.complete(result)
+            writeDeferred = null
         }
 
         override fun onCharacteristicRead(

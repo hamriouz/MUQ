@@ -90,19 +90,30 @@ class BleBrewingRepositoryImpl(
                 IllegalStateException("Target temperature must be at least the current measured temperature")
             )
         }
-        _brewingState.value = current.copy(
-            isHeating = true,
-            heatingStartTemperatureC = current.measuredTemperatureC
-        )
-        return Result.success(Unit)
+
+        return bleClient.setRelayActive(active = true).map {
+            _brewingState.value = current.copy(
+                isHeating = true,
+                heatingStartTemperatureC = current.measuredTemperatureC
+            )
+        }
     }
 
     override suspend fun stopHeating(): Result<Unit> {
-        _brewingState.value = _brewingState.value.copy(
-            isHeating = false,
-            heatingStartTemperatureC = null
-        )
-        return Result.success(Unit)
+        if (bleClient.connectedDeviceAddress.value == null) {
+            _brewingState.value = _brewingState.value.copy(
+                isHeating = false,
+                heatingStartTemperatureC = null
+            )
+            return Result.success(Unit)
+        }
+
+        return bleClient.setRelayActive(active = false).map {
+            _brewingState.value = _brewingState.value.copy(
+                isHeating = false,
+                heatingStartTemperatureC = null
+            )
+        }
     }
 
     companion object {
