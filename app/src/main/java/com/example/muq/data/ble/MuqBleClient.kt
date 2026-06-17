@@ -27,11 +27,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
-import java.nio.charset.Charset
 import kotlin.coroutines.resume
 
 /**
- * Low-level BLE client for the Arduino Nano 33 IoT "NanoTemp" peripheral.
+ * Low-level BLE client for the Arduino Nano 33 IoT "Nano33IOT-Live" peripheral.
  */
 @SuppressLint("MissingPermission")
 class MuqBleClient(context: Context) {
@@ -45,14 +44,14 @@ class MuqBleClient(context: Context) {
     private val bluetoothAdapter: BluetoothAdapter? = bluetoothManager.adapter
 
     private var bluetoothGatt: BluetoothGatt? = null
-    private var temperatureCharacteristic: BluetoothGattCharacteristic? = null
+    private var liveDataCharacteristic: BluetoothGattCharacteristic? = null
     private var connectDeferred: CompletableDeferred<Result<Unit>>? = null
 
     private val _connectedDeviceAddress = MutableStateFlow<String?>(null)
     val connectedDeviceAddress: StateFlow<String?> = _connectedDeviceAddress.asStateFlow()
 
-    private val _temperatureCelsius = MutableStateFlow<Float?>(null)
-    val temperatureCelsius: StateFlow<Float?> = _temperatureCelsius.asStateFlow()
+    private val _liveData = MutableStateFlow<BleLiveData?>(null)
+    val liveData: StateFlow<BleLiveData?> = _liveData.asStateFlow()
 
     fun isBluetoothAvailable(): Boolean = bluetoothAdapter != null
 
@@ -74,7 +73,7 @@ class MuqBleClient(context: Context) {
 
             val callback = object : ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult) {
-                    if (!isNanoTempDevice(result)) return
+                    if (!isTargetDevice(result)) return
 
                     val device = result.device
                     val address = device.address
@@ -173,13 +172,14 @@ class MuqBleClient(context: Context) {
     private fun closeGatt() {
         connectDeferred?.complete(Result.failure(IllegalStateException("Connection closed")))
         connectDeferred = null
-        temperatureCharacteristic = null
+        liveDataCharacteristic = null
         bluetoothGatt?.let { gatt ->
             gatt.disconnect()
             gatt.close()
         }
         bluetoothGatt = null
         _connectedDeviceAddress.value = null
+        _liveData.value = null
     }
 
     private val gattCallback = object : BluetoothGattCallback() {
@@ -191,6 +191,7 @@ class MuqBleClient(context: Context) {
                 BluetoothProfile.STATE_DISCONNECTED -> {
                     if (_connectedDeviceAddress.value == gatt.device.address) {
                         _connectedDeviceAddress.value = null
+                        _liveData.value = null
                     }
                     if (connectDeferred?.isActive == true) {
                         val message = if (status == BluetoothGatt.GATT_SUCCESS) {
@@ -201,7 +202,7 @@ class MuqBleClient(context: Context) {
                         connectDeferred?.complete(Result.failure(IllegalStateException(message)))
                         connectDeferred = null
                     }
-                    temperatureCharacteristic = null
+                    liveDataCharacteristic = null
                     gatt.close()
                     if (bluetoothGatt == gatt) {
                         bluetoothGatt = null
@@ -216,14 +217,14 @@ class MuqBleClient(context: Context) {
                 return
             }
 
-            val service = gatt.getService(BleConstants.TEMPERATURE_SERVICE_UUID)
-            val characteristic = service?.getCharacteristic(BleConstants.TEMPERATURE_CHARACTERISTIC_UUID)
+            val service = gatt.getService(BleConstants.LIVE_SERVICE_UUID)
+            val characteristic = service?.getCharacteristic(BleConstants.LIVE_DATA_CHARACTERISTIC_UUID)
             if (characteristic == null) {
-                failConnection(gatt, "Temperature characteristic not found on NanoTemp")
+                failConnection(gatt, "Live data characteristic not found on ${BleConstants.DEVICE_NAME}")
                 return
             }
 
-            temperatureCharacteristic = characteristic
+            liveDataCharacteristic = characteristic
             gatt.setCharacteristicNotification(characteristic, true)
 
             val descriptor = characteristic.getDescriptor(BleConstants.CLIENT_CHARACTERISTIC_CONFIG_UUID)
@@ -242,7 +243,7 @@ class MuqBleClient(context: Context) {
             status: Int
         ) {
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                failConnection(gatt, "Failed to enable temperature notifications")
+                failConnection(gatt, "Failed to enable live data notifications")
                 return
             }
 
@@ -250,7 +251,7 @@ class MuqBleClient(context: Context) {
             connectDeferred?.complete(Result.success(Unit))
             connectDeferred = null
 
-            temperatureCharacteristic?.let { characteristic ->
+            liveDataCharacteristic?.let { characteristic ->
                 gatt.readCharacteristic(characteristic)
             }
         }
@@ -261,9 +262,7 @@ class MuqBleClient(context: Context) {
             status: Int
         ) {
             if (status == BluetoothGatt.GATT_SUCCESS) {
-                parseTemperature(characteristic.value)?.let { parsed ->
-                    _temperatureCelsius.value = parsed
-                }
+                applyLivePayload(characteristic.value)
             }
         }
 
@@ -271,9 +270,7 @@ class MuqBleClient(context: Context) {
             gatt: BluetoothGatt,
             characteristic: BluetoothGattCharacteristic
         ) {
-            parseTemperature(characteristic.value)?.let { parsed ->
-                _temperatureCelsius.value = parsed
-            }
+            applyLivePayload(characteristic.value)
         }
     }
 
@@ -283,14 +280,13 @@ class MuqBleClient(context: Context) {
         gatt.disconnect()
     }
 
-    private fun parseTemperature(bytes: ByteArray?): Float? {
-        if (bytes == null || bytes.isEmpty()) return null
-        val raw = String(bytes, Charset.forName("UTF-8")).trim()
-        if (raw.isEmpty() || raw == "--") return null
-        return raw.toFloatOrNull()
+    private fun applyLivePayload(bytes: ByteArray?) {
+        BleLiveDataParser.parse(bytes)?.let { parsed ->
+            _liveData.value = parsed
+        }
     }
 
-    private fun isNanoTempDevice(result: ScanResult): Boolean {
+    private fun isTargetDevice(result: ScanResult): Boolean {
         val advertisedName = result.scanRecord?.deviceName
         val deviceName = result.device.name
         if (deviceName.equals(BleConstants.DEVICE_NAME, ignoreCase = true)) return true
@@ -298,7 +294,7 @@ class MuqBleClient(context: Context) {
 
         val serviceUuids = result.scanRecord?.serviceUuids.orEmpty()
         return serviceUuids.any { parcelUuid ->
-            parcelUuid.uuid == BleConstants.TEMPERATURE_SERVICE_UUID
+            parcelUuid.uuid == BleConstants.LIVE_SERVICE_UUID
         }
     }
 
