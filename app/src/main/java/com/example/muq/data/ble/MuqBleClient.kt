@@ -9,9 +9,11 @@ import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.content.Context
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import com.example.muq.domain.model.DevicePairStatus
@@ -171,30 +173,27 @@ class MuqBleClient(context: Context) {
         }
     }
 
-    suspend fun setRelayActive(active: Boolean): Result<Unit> = connectionMutex.withLock {
-        withContext(Dispatchers.Main) {
-            if (_connectedDeviceAddress.value == null) {
-                return@withContext Result.failure(IllegalStateException("Not connected to a device"))
-            }
+    suspend fun setRelayActive(active: Boolean): Result<Unit> {
+        if (_connectedDeviceAddress.value == null) {
+            return Result.failure(IllegalStateException("Not connected to a device"))
+        }
 
-            val gatt = bluetoothGatt
-                ?: return@withContext Result.failure(IllegalStateException("BLE connection is not active"))
+        val gatt = bluetoothGatt
+            ?: return Result.failure(IllegalStateException("BLE connection is not active"))
 
-            val characteristic = controlCharacteristic
-                ?: return@withContext Result.failure(
-                    IllegalStateException("Relay control is not available on this device")
-                )
+        val characteristic = controlCharacteristic
+            ?: return Result.failure(
+                IllegalStateException("Relay control is not available on this device")
+            )
 
+        return withContext(Dispatchers.Main) {
             try {
                 withTimeout(BleConstants.WRITE_TIMEOUT_MS) {
                     val deferred = CompletableDeferred<Result<Unit>>()
                     writeDeferred = deferred
 
                     val command = if (active) BleConstants.RELAY_ON else BleConstants.RELAY_OFF
-                    characteristic.value = byteArrayOf(command)
-                    characteristic.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
-
-                    if (!gatt.writeCharacteristic(characteristic)) {
+                    if (!writeControlPayload(gatt, characteristic, command)) {
                         writeDeferred = null
                         return@withTimeout Result.failure(
                             IllegalStateException("Failed to send relay command")
@@ -209,6 +208,32 @@ class MuqBleClient(context: Context) {
                     error as? Exception ?: Exception(error.message ?: "Relay command timed out")
                 )
             }
+        }
+    }
+
+    private fun buildControlPayload(command: Byte): ByteArray =
+        ByteArray(BleConstants.CONTROL_PAYLOAD_BYTES).also { payload ->
+            payload[0] = command
+        }
+
+    private fun writeControlPayload(
+        gatt: BluetoothGatt,
+        characteristic: BluetoothGattCharacteristic,
+        command: Byte
+    ): Boolean {
+        val payload = buildControlPayload(command)
+        val writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            gatt.writeCharacteristic(characteristic, payload, writeType) ==
+                BluetoothStatusCodes.SUCCESS
+        } else {
+            @Suppress("DEPRECATION")
+            characteristic.value = payload
+            @Suppress("DEPRECATION")
+            characteristic.writeType = writeType
+            @Suppress("DEPRECATION")
+            gatt.writeCharacteristic(characteristic)
         }
     }
 

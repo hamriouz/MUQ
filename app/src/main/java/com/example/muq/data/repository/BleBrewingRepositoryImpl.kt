@@ -41,13 +41,12 @@ class BleBrewingRepositoryImpl(
                 )
 
                 if (live.relayActive) {
-                    if (!updated.isHeating) {
-                        updated = updated.copy(
-                            isHeating = true,
-                            heatingStartTemperatureC = temperature
-                        )
-                    }
-                } else if (updated.isHeating) {
+                    updated = updated.copy(
+                        isHeating = true,
+                        heatingStartTemperatureC = updated.heatingStartTemperatureC
+                            ?: temperature
+                    )
+                } else {
                     updated = updated.copy(
                         isHeating = false,
                         heatingStartTemperatureC = null
@@ -82,7 +81,7 @@ class BleBrewingRepositoryImpl(
         if (bleClient.connectedDeviceAddress.value == null) {
             return Result.failure(IllegalStateException("Not connected to a device"))
         }
-        if (current.measuredTemperatureC <= 0f && bleClient.liveData.value == null) {
+        if (bleClient.liveData.value == null) {
             return Result.failure(IllegalStateException("Waiting for temperature reading from device"))
         }
         if (current.targetTemperatureC < current.measuredTemperatureC) {

@@ -20,6 +20,9 @@ object BleConstants {
     const val RELAY_ON: Byte = 1
     const val RELAY_OFF: Byte = 0
 
+    /** Matches the 4-byte control characteristic size on the Arduino. */
+    const val CONTROL_PAYLOAD_BYTES = 4
+
     const val LIVE_DATA_PAYLOAD_BYTES = 6
 
     const val SCAN_DURATION_MS = 10_000L
